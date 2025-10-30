@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from apscheduler.schedulers.background import BackgroundScheduler
 from typing import List, Optional, Dict
 from datetime import datetime
-from replit import db
+from supabase_client import get_supabase_client
 import logging
 import json
 
@@ -198,12 +198,13 @@ async def trigger_scrape(credentials: str = Depends(validate_credentials)):
 
 @app.get("/api/scraper/sites")
 async def get_scraper_sites(credentials: str = Depends(validate_credentials)):
-    """Get list of configured betting sites from DB"""
+    """Get list of configured betting sites from Supabase"""
     try:
-        sites_data = db.get("betting_sites", "[]")
-        sites = json.loads(sites_data) if isinstance(sites_data, str) else sites_data
-        return {"sites": sites}
+        supabase = get_supabase_client()
+        result = supabase.table('betting_sites').select('*').execute()
+        return {"sites": result.data}
     except Exception as e:
+        logger.error(f"Error fetching sites: {e}")
         return {"sites": []}
 
 
@@ -214,26 +215,20 @@ async def add_betting_site(
 ):
     """Add a new betting site to scrape"""
     try:
-        sites_data = db.get("betting_sites", "[]")
-        sites = json.loads(sites_data) if isinstance(sites_data, str) else sites_data
-        
-        # Generate ID
-        site_id = f"site_{len(sites) + 1}"
+        supabase = get_supabase_client()
         
         new_site = {
-            "id": site_id,
             "name": site_data.get("name"),
             "url": site_data.get("url"),
             "enabled": site_data.get("enabled", True)
         }
         
-        sites.append(new_site)
-        db["betting_sites"] = json.dumps(sites)
+        result = supabase.table('betting_sites').insert(new_site).execute()
         
         return {
             "status": "success",
             "message": "Betting site added successfully",
-            "site": new_site
+            "site": result.data[0]
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to add site: {str(e)}")
@@ -247,17 +242,17 @@ async def update_betting_site(
 ):
     """Update a betting site"""
     try:
-        sites_data = db.get("betting_sites", "[]")
-        sites = json.loads(sites_data) if isinstance(sites_data, str) else sites_data
+        supabase = get_supabase_client()
         
-        for site in sites:
-            if site["id"] == site_id:
-                site["name"] = site_data.get("name", site["name"])
-                site["url"] = site_data.get("url", site["url"])
-                site["enabled"] = site_data.get("enabled", site["enabled"])
-                break
+        update_data = {}
+        if "name" in site_data:
+            update_data["name"] = site_data["name"]
+        if "url" in site_data:
+            update_data["url"] = site_data["url"]
+        if "enabled" in site_data:
+            update_data["enabled"] = site_data["enabled"]
         
-        db["betting_sites"] = json.dumps(sites)
+        supabase.table('betting_sites').update(update_data).eq('id', site_id).execute()
         
         return {"status": "success", "message": "Site updated"}
     except Exception as e:
@@ -271,11 +266,8 @@ async def delete_betting_site(
 ):
     """Delete a betting site"""
     try:
-        sites_data = db.get("betting_sites", "[]")
-        sites = json.loads(sites_data) if isinstance(sites_data, str) else sites_data
-        
-        sites = [s for s in sites if s["id"] != site_id]
-        db["betting_sites"] = json.dumps(sites)
+        supabase = get_supabase_client()
+        supabase.table('betting_sites').delete().eq('id', site_id).execute()
         
         return {"status": "success", "message": "Site deleted"}
     except Exception as e:
