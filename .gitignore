@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 *$py.class
+credentials.json
 *.so
 .Python
 build/
