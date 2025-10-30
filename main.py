@@ -15,6 +15,7 @@ from models import (
 )
 from api_keys import APIKeyManager
 from scraper import FootballScraper
+from config import ScraperConfig
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -176,6 +177,21 @@ async def trigger_scrape(credentials: str = Depends(validate_credentials)):
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Scraping failed: {str(e)}")
+
+
+@app.get("/api/scraper/sites")
+async def get_scraper_sites(credentials: str = Depends(validate_credentials)):
+    """Get list of configured betting sites"""
+    return {
+        "sites": [
+            {
+                "name": site.name,
+                "url": site.url,
+                "enabled": site.enabled
+            }
+            for site in ScraperConfig.BETTING_SITES
+        ]
+    }
 
 
 if __name__ == "__main__":

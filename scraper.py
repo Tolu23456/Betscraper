@@ -3,6 +3,7 @@ from bs4 import BeautifulSoup
 from datetime import datetime, timedelta
 from typing import List, Optional
 from models import FootballMatch
+from config import ScraperConfig
 import logging
 import random
 
@@ -61,8 +62,34 @@ class FootballScraper:
         logger.info(f"Generated {len(matches)} demo matches")
         return matches
     
+    def scrape_real_sites(self) -> List[FootballMatch]:
+        """Scrape actual betting sites - implement your scraping logic here"""
+        all_matches = []
+        enabled_sites = ScraperConfig.get_enabled_sites()
+        
+        if not enabled_sites:
+            logger.warning("No betting sites enabled, using demo data")
+            return self.scrape_demo_matches()
+        
+        for site in enabled_sites:
+            try:
+                logger.info(f"Scraping {site.name} at {site.url}...")
+                # TODO: Implement actual scraping logic for each site
+                # Example:
+                # response = requests.get(site.url, headers=self.headers)
+                # soup = BeautifulSoup(response.content, 'html.parser')
+                # matches = self.parse_matches(soup, site.name)
+                # all_matches.extend(matches)
+                
+                logger.warning(f"Scraping not yet implemented for {site.name}")
+            except Exception as e:
+                logger.error(f"Error scraping {site.name}: {e}")
+        
+        return all_matches if all_matches else self.scrape_demo_matches()
+    
     def scrape_matches(self) -> List[FootballMatch]:
         try:
+            # Use demo data for now, switch to scrape_real_sites() when ready
             matches = self.scrape_demo_matches()
             self.matches = matches
             return matches

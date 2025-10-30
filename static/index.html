@@ -93,34 +93,96 @@
         <!-- Docs Tab -->
         <div id="docs-tab" class="tab-content">
             <div class="card">
-                <h2>API Documentation</h2>
+                <h2>📚 API Documentation</h2>
+                
+                <div class="info-section">
+                    <h3>How It Works</h3>
+                    <ol>
+                        <li><strong>Register:</strong> Get your API key and secret key via <code>POST /api/register</code></li>
+                        <li><strong>Authenticate:</strong> Include both keys in headers for all data requests</li>
+                        <li><strong>Access Data:</strong> Use endpoints below to get football match data</li>
+                    </ol>
+                </div>
+
+                <div class="info-section">
+                    <h3>Authentication Headers Required</h3>
+                    <div class="code-block">
+                        <code>X-API-Key: your_api_key_here</code><br>
+                        <code>X-Secret-Key: your_secret_key_here</code>
+                    </div>
+                </div>
+                
+                <h3>Available Endpoints</h3>
                 <div class="endpoint-list">
                     <div class="endpoint">
                         <span class="method post">POST</span>
                         <code>/api/register</code>
-                        <p>Register for API access</p>
+                        <p><strong>Register for API access</strong><br>
+                        Body: <code>{"name": "Your App", "description": "Optional"}</code><br>
+                        Returns: API key + secret key (save these!)</p>
                     </div>
-                    <div class="endpoint">
-                        <span class="method get">GET</span>
-                        <code>/api/matches</code>
-                        <p>Get filtered matches (requires auth)</p>
-                    </div>
+                    
                     <div class="endpoint">
                         <span class="method get">GET</span>
                         <code>/api/matches/all</code>
-                        <p>Get all matches (requires auth)</p>
+                        <p><strong>Get all matches</strong> (requires auth)<br>
+                        Returns array of match objects with odds</p>
                     </div>
+                    
+                    <div class="endpoint">
+                        <span class="method get">GET</span>
+                        <code>/api/matches?league=Premier%20League&team=Arsenal</code>
+                        <p><strong>Get filtered matches</strong> (requires auth)<br>
+                        Query params: <code>league</code>, <code>team</code>, <code>date_from</code>, <code>date_to</code></p>
+                    </div>
+                    
                     <div class="endpoint">
                         <span class="method get">GET</span>
                         <code>/api/leagues</code>
-                        <p>List all available leagues (requires auth)</p>
+                        <p><strong>List all leagues</strong> (requires auth)<br>
+                        Returns: <code>{"leagues": ["Premier League", "La Liga", ...]}</code></p>
                     </div>
+                    
                     <div class="endpoint">
                         <span class="method get">GET</span>
-                        <code>/api/teams</code>
-                        <p>List all teams (requires auth)</p>
+                        <code>/api/teams?league=Serie%20A</code>
+                        <p><strong>List teams</strong> (requires auth)<br>
+                        Optional filter by league</p>
+                    </div>
+                    
+                    <div class="endpoint">
+                        <span class="method get">GET</span>
+                        <code>/api/scraper/sites</code>
+                        <p><strong>View configured betting sites</strong> (requires auth)<br>
+                        Shows which sites are being scraped</p>
+                    </div>
+                    
+                    <div class="endpoint">
+                        <span class="method post">POST</span>
+                        <code>/api/scrape</code>
+                        <p><strong>Trigger manual scrape</strong> (requires auth)<br>
+                        Forces immediate scraping of all sites</p>
                     </div>
                 </div>
+
+                <div class="info-section">
+                    <h3>Example: Using Your API</h3>
+                    <div class="code-block">
+<code>// JavaScript Example
+const apiKey = 'your_api_key';
+const secretKey = 'your_secret_key';
+
+fetch('https://your-app.replit.app/api/matches/all', {
+  headers: {
+    'X-API-Key': apiKey,
+    'X-Secret-Key': secretKey
+  }
+})
+.then(res => res.json())
+.then(matches => console.log(matches));</code>
+                    </div>
+                </div>
+                
                 <a href="/docs" target="_blank" class="btn btn-primary">View Interactive Swagger Docs</a>
             </div>
         </div>

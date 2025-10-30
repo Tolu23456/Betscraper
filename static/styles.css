@@ -1,4 +1,3 @@
-
 * {
     margin: 0;
     padding: 0;
@@ -289,8 +288,45 @@ header h1 {
     color: #667eea;
 }
 
-.endpoint-list {
+.info-section {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
     margin: 20px 0;
+}
+
+.info-section h3 {
+    margin-top: 0;
+    color: #2563eb;
+}
+
+.info-section ol {
+    margin: 10px 0;
+    padding-left: 20px;
+}
+
+.info-section li {
+    margin: 8px 0;
+}
+
+.code-block {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 15px;
+    border-radius: 6px;
+    font-family: 'Courier New', monospace;
+    overflow-x: auto;
+    margin: 10px 0;
+}
+
+.code-block code {
+    background: none;
+    padding: 0;
+    color: #e2e8f0;
+}
+
+.endpoint-list {
+    margin-top: 20px;
 }
 
 .endpoint {
@@ -337,16 +373,16 @@ header h1 {
     .filter-row {
         flex-direction: column;
     }
-    
+
     .matches-grid {
         grid-template-columns: 1fr;
     }
-    
+
     .endpoint {
         flex-direction: column;
         align-items: flex-start;
     }
-    
+
     .endpoint p {
         margin-left: 0;
     }
