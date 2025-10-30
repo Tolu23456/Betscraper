@@ -497,7 +497,8 @@ function displayBettingSites(sites) {
                 </div>
             </div>
         </div>
-
+    `).join('');
+}
 
 // League Tab Functions
 async function loadLeagueFilters() {

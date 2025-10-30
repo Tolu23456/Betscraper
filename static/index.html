@@ -17,6 +17,7 @@
             <button class="tab-btn active" onclick="showTab('register')">Register</button>
             <button class="tab-btn" onclick="showTab('matches')">Matches</button>
             <button class="tab-btn" onclick="showTab('sites')">Betting Sites</button>
+            <button class="tab-btn" onclick="showTab('league')">League Data</button>
             <button class="tab-btn" onclick="showTab('docs')">API Docs</button>
         </div>
 
@@ -117,6 +118,65 @@
 
                 <h3>Configured Sites</h3>
                 <div id="sites-list"></div>
+            </div>
+        </div>
+
+        <!-- League Tab -->
+        <div id="league-tab" class="tab-content">
+            <div class="card">
+                <h2>📊 League Data Management</h2>
+                <p>Monitor matches, export CSV data, and track changes over time.</p>
+
+                <div class="info-section">
+                    <h3>Scraping Monitor</h3>
+                    <div id="monitor-stats"></div>
+                </div>
+
+                <div class="filters">
+                    <h3>Filter Options</h3>
+                    <div class="filter-row">
+                        <select id="league-csv-filter">
+                            <option value="">All Leagues</option>
+                        </select>
+                        <select id="match-limit">
+                            <option value="20">20 Matches</option>
+                            <option value="40">40 Matches</option>
+                            <option value="60">60 Matches</option>
+                            <option value="80">80 Matches</option>
+                            <option value="100">100 Matches</option>
+                        </select>
+                        <button onclick="loadLeagueData()" class="btn btn-primary">Load Data</button>
+                        <button onclick="exportToCSV()" class="btn" style="background:#4CAF50;">📥 Export CSV</button>
+                        <button onclick="checkDataDiff()" class="btn" style="background:#FF9800;">🔍 Check Diff</button>
+                    </div>
+                </div>
+
+                <div id="data-diff" style="display:none; margin: 20px 0; padding: 15px; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 6px;">
+                    <h4 style="margin-top: 0;">Data Changes Detected</h4>
+                    <div id="diff-content"></div>
+                </div>
+
+                <div id="league-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>League</th>
+                                <th>Home Team</th>
+                                <th>Away Team</th>
+                                <th>Match Date</th>
+                                <th>Home Odds</th>
+                                <th>Draw Odds</th>
+                                <th>Away Odds</th>
+                                <th>Source</th>
+                                <th>Scraped At</th>
+                            </tr>
+                        </thead>
+                        <tbody id="league-table-body">
+                            <tr><td colspan="10" style="text-align:center;color:#666;">Load data to view matches</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
