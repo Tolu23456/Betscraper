@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,6 +16,7 @@
         <div class="tabs">
             <button class="tab-btn active" onclick="showTab('register')">Register</button>
             <button class="tab-btn" onclick="showTab('matches')">Matches</button>
+            <button class="tab-btn" onclick="showTab('sites')">Betting Sites</button>
             <button class="tab-btn" onclick="showTab('docs')">API Docs</button>
         </div>
 
@@ -61,7 +61,7 @@
         <div id="matches-tab" class="tab-content">
             <div class="card">
                 <h2>View Matches</h2>
-                
+
                 <div class="auth-section">
                     <h3>Enter Your Credentials</h3>
                     <div class="form-group">
@@ -90,11 +90,40 @@
             </div>
         </div>
 
-        <!-- Docs Tab -->
+        <!-- Betting Sites Tab -->
+        <div id="sites-tab" class="tab-content">
+            <div class="card">
+                <h2>Manage Betting Sites</h2>
+                <p>Add betting sites to scrape. The AI will automatically detect the structure and extract match data.</p>
+
+                <form id="add-site-form">
+                    <div class="form-group">
+                        <label for="site-name">Site Name</label>
+                        <input type="text" id="site-name" required placeholder="e.g., Bet365">
+                    </div>
+                    <div class="form-group">
+                        <label for="site-url">Site URL</label>
+                        <input type="url" id="site-url" required placeholder="https://www.example.com/football">
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="site-enabled" checked>
+                            Enable scraping
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Site</button>
+                </form>
+
+                <h3>Configured Sites</h3>
+                <div id="sites-list"></div>
+            </div>
+        </div>
+
+        <!-- API Docs Tab -->
         <div id="docs-tab" class="tab-content">
             <div class="card">
                 <h2>📚 API Documentation</h2>
-                
+
                 <div class="info-section">
                     <h3>How It Works</h3>
                     <ol>
@@ -111,7 +140,7 @@
                         <code>X-Secret-Key: your_secret_key_here</code>
                     </div>
                 </div>
-                
+
                 <h3>Available Endpoints</h3>
                 <div class="endpoint-list">
                     <div class="endpoint">
@@ -121,42 +150,42 @@
                         Body: <code>{"name": "Your App", "description": "Optional"}</code><br>
                         Returns: API key + secret key (save these!)</p>
                     </div>
-                    
+
                     <div class="endpoint">
                         <span class="method get">GET</span>
                         <code>/api/matches/all</code>
                         <p><strong>Get all matches</strong> (requires auth)<br>
                         Returns array of match objects with odds</p>
                     </div>
-                    
+
                     <div class="endpoint">
                         <span class="method get">GET</span>
                         <code>/api/matches?league=Premier%20League&team=Arsenal</code>
                         <p><strong>Get filtered matches</strong> (requires auth)<br>
                         Query params: <code>league</code>, <code>team</code>, <code>date_from</code>, <code>date_to</code></p>
                     </div>
-                    
+
                     <div class="endpoint">
                         <span class="method get">GET</span>
                         <code>/api/leagues</code>
                         <p><strong>List all leagues</strong> (requires auth)<br>
                         Returns: <code>{"leagues": ["Premier League", "La Liga", ...]}</code></p>
                     </div>
-                    
+
                     <div class="endpoint">
                         <span class="method get">GET</span>
                         <code>/api/teams?league=Serie%20A</code>
                         <p><strong>List teams</strong> (requires auth)<br>
                         Optional filter by league</p>
                     </div>
-                    
+
                     <div class="endpoint">
                         <span class="method get">GET</span>
                         <code>/api/scraper/sites</code>
                         <p><strong>View configured betting sites</strong> (requires auth)<br>
                         Shows which sites are being scraped</p>
                     </div>
-                    
+
                     <div class="endpoint">
                         <span class="method post">POST</span>
                         <code>/api/scrape</code>
@@ -182,7 +211,7 @@ fetch('https://your-app.replit.app/api/matches/all', {
 .then(matches => console.log(matches));</code>
                     </div>
                 </div>
-                
+
                 <a href="/docs" target="_blank" class="btn btn-primary">View Interactive Swagger Docs</a>
             </div>
         </div>

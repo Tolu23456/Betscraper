@@ -1,10 +1,13 @@
 from fastapi import FastAPI, HTTPException, Depends, Security, Header
 from fastapi.security import APIKeyHeader
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
 from apscheduler.schedulers.background import BackgroundScheduler
-from typing import List, Optional
+from typing import List, Optional, Dict
 from datetime import datetime
+from replit import db
 import logging
+import json
 
 from models import (
     FootballMatch, 
@@ -15,7 +18,6 @@ from models import (
 )
 from api_keys import APIKeyManager
 from scraper import FootballScraper
-from config import ScraperConfig
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -141,6 +143,21 @@ async def get_all_matches(credentials: str = Depends(validate_credentials)):
     return scraper.get_matches()
 
 
+@app.get("/api/matches/json")
+async def get_matches_json(
+    league: Optional[str] = None,
+    team: Optional[str] = None,
+    credentials: str = Depends(validate_credentials)
+):
+    """Return matches as pure JSON for external websites"""
+    matches = scraper.filter_matches(league=league, team=team)
+    return JSONResponse(content={
+        "status": "success",
+        "count": len(matches),
+        "matches": [m.model_dump(mode='json') for m in matches]
+    })
+
+
 @app.get("/api/leagues")
 async def get_leagues(credentials: str = Depends(validate_credentials)):
     matches = scraper.get_matches()
@@ -181,17 +198,88 @@ async def trigger_scrape(credentials: str = Depends(validate_credentials)):
 
 @app.get("/api/scraper/sites")
 async def get_scraper_sites(credentials: str = Depends(validate_credentials)):
-    """Get list of configured betting sites"""
-    return {
-        "sites": [
-            {
-                "name": site.name,
-                "url": site.url,
-                "enabled": site.enabled
-            }
-            for site in ScraperConfig.BETTING_SITES
-        ]
-    }
+    """Get list of configured betting sites from DB"""
+    try:
+        sites_data = db.get("betting_sites", "[]")
+        sites = json.loads(sites_data) if isinstance(sites_data, str) else sites_data
+        return {"sites": sites}
+    except Exception as e:
+        return {"sites": []}
+
+
+@app.post("/api/scraper/sites")
+async def add_betting_site(
+    site_data: Dict,
+    credentials: str = Depends(validate_credentials)
+):
+    """Add a new betting site to scrape"""
+    try:
+        sites_data = db.get("betting_sites", "[]")
+        sites = json.loads(sites_data) if isinstance(sites_data, str) else sites_data
+        
+        # Generate ID
+        site_id = f"site_{len(sites) + 1}"
+        
+        new_site = {
+            "id": site_id,
+            "name": site_data.get("name"),
+            "url": site_data.get("url"),
+            "enabled": site_data.get("enabled", True)
+        }
+        
+        sites.append(new_site)
+        db["betting_sites"] = json.dumps(sites)
+        
+        return {
+            "status": "success",
+            "message": "Betting site added successfully",
+            "site": new_site
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to add site: {str(e)}")
+
+
+@app.put("/api/scraper/sites/{site_id}")
+async def update_betting_site(
+    site_id: str,
+    site_data: Dict,
+    credentials: str = Depends(validate_credentials)
+):
+    """Update a betting site"""
+    try:
+        sites_data = db.get("betting_sites", "[]")
+        sites = json.loads(sites_data) if isinstance(sites_data, str) else sites_data
+        
+        for site in sites:
+            if site["id"] == site_id:
+                site["name"] = site_data.get("name", site["name"])
+                site["url"] = site_data.get("url", site["url"])
+                site["enabled"] = site_data.get("enabled", site["enabled"])
+                break
+        
+        db["betting_sites"] = json.dumps(sites)
+        
+        return {"status": "success", "message": "Site updated"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.delete("/api/scraper/sites/{site_id}")
+async def delete_betting_site(
+    site_id: str,
+    credentials: str = Depends(validate_credentials)
+):
+    """Delete a betting site"""
+    try:
+        sites_data = db.get("betting_sites", "[]")
+        sites = json.loads(sites_data) if isinstance(sites_data, str) else sites_data
+        
+        sites = [s for s in sites if s["id"] != site_id]
+        db["betting_sites"] = json.dumps(sites)
+        
+        return {"status": "success", "message": "Site deleted"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 if __name__ == "__main__":
