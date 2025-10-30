@@ -1,4 +1,10 @@
 
+// Store previous data for diff checking
+let previousLeagueData = [];
+let currentLeagueData = [];
+
+
+
 // Tab switching
 function showTab(tabName) {
     document.querySelectorAll('.tab-content').forEach(tab => {
@@ -15,6 +21,10 @@ function showTab(tabName) {
         loadLeagues();
     } else if (tabName === 'sites') {
         loadBettingSites();
+    } else if (tabName === 'league') {
+        loadLeagueFilters();
+        loadScrapingMonitor();
+        loadLeagueData();
     }
 }
 
@@ -487,6 +497,222 @@ function displayBettingSites(sites) {
                 </div>
             </div>
         </div>
+
+
+// League Tab Functions
+async function loadLeagueFilters() {
+    const apiKey = localStorage.getItem('apiKey');
+    const secretKey = localStorage.getItem('secretKey');
+    
+    if (!apiKey || !secretKey) return;
+    
+    try {
+        const response = await fetch('/api/leagues', {
+            headers: {
+                'X-API-Key': apiKey,
+                'X-Secret-Key': secretKey
+            }
+        });
+        
+        if (!response.ok) return;
+        
+        const data = await response.json();
+        const select = document.getElementById('league-csv-filter');
+        select.innerHTML = '<option value="">All Leagues</option>' +
+            data.leagues.map(league => `<option value="${league}">${league}</option>`).join('');
+    } catch (error) {
+        console.error('Failed to load league filters:', error);
+    }
+}
+
+async function loadLeagueData() {
+    const apiKey = localStorage.getItem('apiKey');
+    const secretKey = localStorage.getItem('secretKey');
+    
+    if (!apiKey || !secretKey) {
+        alert('Please enter your credentials first');
+        return;
+    }
+    
+    const limit = document.getElementById('match-limit').value;
+    const league = document.getElementById('league-csv-filter').value;
+    
+    let url = `/api/matches/all?limit=${limit}`;
+    if (league) url += `&league=${encodeURIComponent(league)}`;
+    
+    try {
+        const response = await fetch(url, {
+            headers: {
+                'X-API-Key': apiKey,
+                'X-Secret-Key': secretKey
+            }
+        });
+        
+        if (!response.ok) throw new Error('Failed to load data');
+        
+        const matches = await response.json();
+        previousLeagueData = [...currentLeagueData];
+        currentLeagueData = matches.slice(0, parseInt(limit));
+        displayLeagueTable(currentLeagueData);
+    } catch (error) {
+        alert('Failed to load league data: ' + error.message);
+    }
+}
+
+function displayLeagueTable(matches) {
+    const tbody = document.getElementById('league-table-body');
+    
+    if (!matches || matches.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#666;">No data available</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = matches.map(match => `
+        <tr>
+            <td>${match.id}</td>
+            <td>${match.league}</td>
+            <td>${match.home_team}</td>
+            <td>${match.away_team}</td>
+            <td>${new Date(match.match_date).toLocaleString()}</td>
+            <td>${match.home_odds || 'N/A'}</td>
+            <td>${match.draw_odds || 'N/A'}</td>
+            <td>${match.away_odds || 'N/A'}</td>
+            <td>${match.source}</td>
+            <td>${new Date(match.scraped_at).toLocaleString()}</td>
+        </tr>
+    `).join('');
+}
+
+function exportToCSV() {
+    if (!currentLeagueData || currentLeagueData.length === 0) {
+        alert('No data to export. Please load data first.');
+        return;
+    }
+    
+    const headers = ['ID', 'League', 'Home Team', 'Away Team', 'Match Date', 'Home Odds', 'Draw Odds', 'Away Odds', 'Source', 'Scraped At'];
+    
+    const csvContent = [
+        headers.join(','),
+        ...currentLeagueData.map(match => [
+            match.id,
+            `"${match.league}"`,
+            `"${match.home_team}"`,
+            `"${match.away_team}"`,
+            new Date(match.match_date).toISOString(),
+            match.home_odds || '',
+            match.draw_odds || '',
+            match.away_odds || '',
+            `"${match.source}"`,
+            new Date(match.scraped_at).toISOString()
+        ].join(','))
+    ].join('\n');
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    
+    link.setAttribute('href', url);
+    link.setAttribute('download', `matches_${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    alert('CSV file downloaded successfully!');
+}
+
+function checkDataDiff() {
+    if (previousLeagueData.length === 0) {
+        alert('No previous data to compare. Load data at least twice to check differences.');
+        return;
+    }
+    
+    const diffContainer = document.getElementById('data-diff');
+    const diffContent = document.getElementById('diff-content');
+    
+    const newMatches = currentLeagueData.filter(curr => 
+        !previousLeagueData.some(prev => prev.id === curr.id)
+    );
+    
+    const removedMatches = previousLeagueData.filter(prev => 
+        !currentLeagueData.some(curr => curr.id === prev.id)
+    );
+    
+    const updatedMatches = currentLeagueData.filter(curr => {
+        const prev = previousLeagueData.find(p => p.id === curr.id);
+        if (!prev) return false;
+        return prev.home_odds !== curr.home_odds || 
+               prev.draw_odds !== curr.draw_odds || 
+               prev.away_odds !== curr.away_odds;
+    });
+    
+    let diffHTML = '<ul style="margin: 0; padding-left: 20px;">';
+    
+    if (newMatches.length > 0) {
+        diffHTML += `<li><strong>New Matches:</strong> ${newMatches.length}</li>`;
+    }
+    if (removedMatches.length > 0) {
+        diffHTML += `<li><strong>Removed Matches:</strong> ${removedMatches.length}</li>`;
+    }
+    if (updatedMatches.length > 0) {
+        diffHTML += `<li><strong>Updated Odds:</strong> ${updatedMatches.length}</li>`;
+    }
+    
+    if (newMatches.length === 0 && removedMatches.length === 0 && updatedMatches.length === 0) {
+        diffHTML += '<li>No changes detected</li>';
+    }
+    
+    diffHTML += '</ul>';
+    
+    diffContent.innerHTML = diffHTML;
+    diffContainer.style.display = 'block';
+}
+
+async function loadScrapingMonitor() {
+    const apiKey = localStorage.getItem('apiKey');
+    const secretKey = localStorage.getItem('secretKey');
+    
+    if (!apiKey || !secretKey) return;
+    
+    try {
+        const response = await fetch('/api/scraper/monitor', {
+            headers: {
+                'X-API-Key': apiKey,
+                'X-Secret-Key': secretKey
+            }
+        });
+        
+        if (!response.ok) return;
+        
+        const data = await response.json();
+        const statsDiv = document.getElementById('monitor-stats');
+        
+        statsDiv.innerHTML = `
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                <div style="padding: 10px; background: white; border-radius: 6px; border: 1px solid #ddd;">
+                    <div style="color: #666; font-size: 0.9em;">Total Matches</div>
+                    <div style="font-size: 1.5em; font-weight: bold; color: #4CAF50;">${data.total_matches}</div>
+                </div>
+                <div style="padding: 10px; background: white; border-radius: 6px; border: 1px solid #ddd;">
+                    <div style="color: #666; font-size: 0.9em;">Active Sites</div>
+                    <div style="font-size: 1.5em; font-weight: bold; color: #2196F3;">${data.active_sites}</div>
+                </div>
+                <div style="padding: 10px; background: white; border-radius: 6px; border: 1px solid #ddd;">
+                    <div style="color: #666; font-size: 0.9em;">Last Scrape</div>
+                    <div style="font-size: 1em; font-weight: bold; color: #FF9800;">${data.last_scrape || 'Never'}</div>
+                </div>
+                <div style="padding: 10px; background: white; border-radius: 6px; border: 1px solid #ddd;">
+                    <div style="color: #666; font-size: 0.9em;">Next Scrape</div>
+                    <div style="font-size: 1em; font-weight: bold; color: #9C27B0;">${data.next_scrape || 'Unknown'}</div>
+                </div>
+            </div>
+        `;
+    } catch (error) {
+        console.error('Failed to load scraping monitor:', error);
+    }
+}
+
+
     `).join('');
 }
 

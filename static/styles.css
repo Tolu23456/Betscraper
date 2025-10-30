@@ -1,3 +1,45 @@
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.data-table thead {
+    background: #4CAF50;
+    color: white;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.data-table tbody tr:hover {
+    background: #f5f5f5;
+}
+
+.data-table th {
+    font-weight: 600;
+    font-size: 0.9em;
+}
+
+.data-table td {
+    font-size: 0.85em;
+}
+
+#league-table-container {
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+
 * {
     margin: 0;
     padding: 0;

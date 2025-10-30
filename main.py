@@ -139,8 +139,14 @@ async def get_matches(
 
 
 @app.get("/api/matches/all", response_model=List[FootballMatch])
-async def get_all_matches(credentials: str = Depends(validate_credentials)):
-    return scraper.get_matches()
+async def get_all_matches(
+    limit: Optional[int] = None,
+    credentials: str = Depends(validate_credentials)
+):
+    matches = scraper.get_matches()
+    if limit:
+        matches = matches[:min(limit, 100)]
+    return matches
 
 
 @app.get("/api/matches/json")
@@ -272,6 +278,87 @@ async def delete_betting_site(
         return {"status": "success", "message": "Site deleted"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/scraper/monitor")
+async def get_scraper_monitor(credentials: str = Depends(validate_credentials)):
+    """Get scraping monitoring statistics"""
+    try:
+        supabase = get_supabase_client()
+        
+        sites_result = supabase.table('betting_sites').select('*').eq('enabled', True).execute()
+        matches = scraper.get_matches()
+        
+        last_scrape = None
+        if matches:
+            last_scrape = max(m.scraped_at for m in matches).strftime('%Y-%m-%d %H:%M:%S')
+        
+        next_scrape = "In ~2 hours"
+        
+        return {
+            "total_matches": len(matches),
+            "active_sites": len(sites_result.data),
+            "last_scrape": last_scrape,
+            "next_scrape": next_scrape,
+            "status": "healthy"
+        }
+    except Exception as e:
+        logger.error(f"Error in monitor endpoint: {e}")
+        return {
+            "total_matches": 0,
+            "active_sites": 0,
+            "last_scrape": None,
+            "next_scrape": None,
+            "status": "error"
+        }
+
+
+from fastapi.responses import StreamingResponse
+import io
+import csv
+
+@app.get("/api/export/csv")
+async def export_matches_csv(
+    limit: int = 100,
+    league: Optional[str] = None,
+    credentials: str = Depends(validate_credentials)
+):
+    """Export matches to CSV file"""
+    try:
+        matches = scraper.filter_matches(league=league)
+        matches = matches[:min(limit, 100)]
+        
+        output = io.StringIO()
+        writer = csv.writer(output)
+        
+        writer.writerow([
+            'ID', 'League', 'Home Team', 'Away Team', 'Match Date',
+            'Home Odds', 'Draw Odds', 'Away Odds', 'Source', 'Scraped At'
+        ])
+        
+        for match in matches:
+            writer.writerow([
+                match.id,
+                match.league,
+                match.home_team,
+                match.away_team,
+                match.match_date.isoformat(),
+                match.home_odds or '',
+                match.draw_odds or '',
+                match.away_odds or '',
+                match.source,
+                match.scraped_at.isoformat()
+            ])
+        
+        output.seek(0)
+        
+        return StreamingResponse(
+            io.BytesIO(output.getvalue().encode()),
+            media_type="text/csv",
+            headers={"Content-Disposition": f"attachment; filename=matches_{datetime.now().strftime('%Y%m%d')}.csv"}
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Export failed: {str(e)}")
 
 
 if __name__ == "__main__":

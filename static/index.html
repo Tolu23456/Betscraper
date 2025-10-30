@@ -131,15 +131,31 @@
                         <li><strong>Register:</strong> Get your API key and secret key via <code>POST /api/register</code></li>
                         <li><strong>Authenticate:</strong> Include both keys in headers for all data requests</li>
                         <li><strong>Access Data:</strong> Use endpoints below to get football match data</li>
+                        <li><strong>Automatic Scraping:</strong> Data is automatically scraped every 2 hours</li>
+                        <li><strong>AI-Powered:</strong> Scraper adapts to website structure changes automatically</li>
                     </ol>
                 </div>
 
                 <div class="info-section">
-                    <h3>Authentication Headers Required</h3>
-                    <div class="code-block">
-                        <code>X-API-Key: your_api_key_here</code><br>
-                        <code>X-Secret-Key: your_secret_key_here</code>
-                    </div>
+                    <h3>Automatic Scraping Features</h3>
+                    <ul>
+                        <li>🔄 <strong>Auto-refresh every 2 hours:</strong> Matches are automatically updated</li>
+                        <li>🤖 <strong>AI Pattern Detection:</strong> Scraper learns and adapts to website changes</li>
+                        <li>📊 <strong>Multi-site Support:</strong> Add unlimited betting sites to scrape</li>
+                        <li>💾 <strong>Persistent Storage:</strong> All data stored in Supabase PostgreSQL</li>
+                        <li>🎯 <strong>Smart Filtering:</strong> Filter by league, team, date range</li>
+                        <li>📈 <strong>Monitoring:</strong> Track scraping accuracy and data changes</li>
+                    </ul>
+                </div>
+
+                <div class="info-section">
+                    <h3>Rate Limits & Best Practices</h3>
+                    <ul>
+                        <li>No rate limits currently enforced (fair use expected)</li>
+                        <li>Cache responses when possible to reduce API calls</li>
+                        <li>Use filters to minimize data transfer</li>
+                        <li>Webhook support coming soon for real-time updates</li>
+                    </ul>
                 </div>
 
                 <h3>Available Endpoints</h3>
