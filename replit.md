@@ -69,16 +69,52 @@ A FastAPI-based application that scrapes football match data from betting sites 
 4. Apps authenticate using X-API-Key and X-Secret-Key headers
 5. Apps query match data through various endpoints
 
-## Authentication
+## Quick Start Guide
+
+### 1. Register for API Access
+```bash
+curl -X POST http://your-app-url/api/register \
+  -H "Content-Type: application/json" \
+  -d '{"name": "My App", "description": "My football app"}'
+```
+
+Response:
+```json
+{
+  "api_key": "your_api_key_here",
+  "secret_key": "your_secret_key_here",
+  "name": "My App",
+  "created_at": "2025-10-30T12:00:00",
+  "message": "Store the secret key securely. It will not be shown again."
+}
+```
+
+### 2. Use Your Credentials
 All match data endpoints require two headers:
 - `X-API-Key`: Your API key from registration
 - `X-Secret-Key`: Your secret key from registration
 
-Example:
+### 3. Get Match Data
 ```bash
+# Get all matches
 curl -H "X-API-Key: your_api_key" \
      -H "X-Secret-Key: your_secret_key" \
-     http://localhost:5000/api/matches
+     http://your-app-url/api/matches/all
+
+# Filter by league
+curl -H "X-API-Key: your_api_key" \
+     -H "X-Secret-Key: your_secret_key" \
+     "http://your-app-url/api/matches?league=Premier%20League"
+
+# Filter by team
+curl -H "X-API-Key: your_api_key" \
+     -H "X-Secret-Key: your_secret_key" \
+     "http://your-app-url/api/matches?team=Arsenal"
+
+# Get available leagues
+curl -H "X-API-Key: your_api_key" \
+     -H "X-Secret-Key: your_secret_key" \
+     http://your-app-url/api/leagues
 ```
 
 ## Next Steps

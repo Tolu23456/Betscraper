@@ -117,7 +117,7 @@ async def register_api_key(key_data: APIKeyCreate):
 
 
 @app.get("/api/keys", response_model=List[APIKeyInfo])
-async def list_api_keys():
+async def list_api_keys(credentials: str = Depends(validate_credentials)):
     return api_key_manager.list_api_keys()
 
 
