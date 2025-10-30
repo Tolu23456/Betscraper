@@ -41,13 +41,18 @@ class APIKeyManager:
         try:
             result = self.supabase.table('api_keys').select('secret_hash').eq('api_key', api_key).execute()
             
-            if not result.data:
+            if not result.data or len(result.data) == 0:
+                logger.warning(f"API key not found: {api_key[:10]}...")
                 return False
             
             stored_hash = result.data[0]['secret_hash']
             provided_hash = self._hash_secret(secret_key)
             
-            return stored_hash == provided_hash
+            is_valid = stored_hash == provided_hash
+            if not is_valid:
+                logger.warning(f"Invalid secret key for API key: {api_key[:10]}...")
+            
+            return is_valid
         except Exception as e:
             logger.error(f"Error validating API key: {e}")
             return False
