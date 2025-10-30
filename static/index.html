@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Match Scraper API</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚽ Football Match Scraper API</h1>
+            <p class="subtitle">Access live football match data and betting odds</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('register')">Register</button>
+            <button class="tab-btn" onclick="showTab('matches')">Matches</button>
+            <button class="tab-btn" onclick="showTab('docs')">API Docs</button>
+        </div>
+
+        <!-- Register Tab -->
+        <div id="register-tab" class="tab-content active">
+            <div class="card">
+                <h2>Register for API Access</h2>
+                <form id="register-form">
+                    <div class="form-group">
+                        <label for="app-name">Application Name</label>
+                        <input type="text" id="app-name" required placeholder="My Football App">
+                    </div>
+                    <div class="form-group">
+                        <label for="app-description">Description (optional)</label>
+                        <textarea id="app-description" placeholder="What will you build?"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Register</button>
+                </form>
+
+                <div id="credentials-result" class="result hidden">
+                    <h3>Your API Credentials</h3>
+                    <div class="credential-box">
+                        <label>API Key:</label>
+                        <div class="credential-value">
+                            <code id="api-key-display"></code>
+                            <button onclick="copyToClipboard('api-key-display')" class="btn-copy">Copy</button>
+                        </div>
+                    </div>
+                    <div class="credential-box">
+                        <label>Secret Key:</label>
+                        <div class="credential-value">
+                            <code id="secret-key-display"></code>
+                            <button onclick="copyToClipboard('secret-key-display')" class="btn-copy">Copy</button>
+                        </div>
+                    </div>
+                    <p class="warning">⚠️ Store these credentials securely. The secret key will not be shown again!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Matches Tab -->
+        <div id="matches-tab" class="tab-content">
+            <div class="card">
+                <h2>View Matches</h2>
+                
+                <div class="auth-section">
+                    <h3>Enter Your Credentials</h3>
+                    <div class="form-group">
+                        <label for="stored-api-key">API Key</label>
+                        <input type="text" id="stored-api-key" placeholder="Enter your API key">
+                    </div>
+                    <div class="form-group">
+                        <label for="stored-secret-key">Secret Key</label>
+                        <input type="password" id="stored-secret-key" placeholder="Enter your secret key">
+                    </div>
+                    <button onclick="saveCredentials()" class="btn btn-secondary">Save Credentials</button>
+                </div>
+
+                <div class="filters">
+                    <h3>Filter Matches</h3>
+                    <div class="filter-row">
+                        <select id="league-filter">
+                            <option value="">All Leagues</option>
+                        </select>
+                        <input type="text" id="team-filter" placeholder="Search by team">
+                        <button onclick="loadMatches()" class="btn btn-primary">Load Matches</button>
+                    </div>
+                </div>
+
+                <div id="matches-result" class="matches-grid"></div>
+            </div>
+        </div>
+
+        <!-- Docs Tab -->
+        <div id="docs-tab" class="tab-content">
+            <div class="card">
+                <h2>API Documentation</h2>
+                <div class="endpoint-list">
+                    <div class="endpoint">
+                        <span class="method post">POST</span>
+                        <code>/api/register</code>
+                        <p>Register for API access</p>
+                    </div>
+                    <div class="endpoint">
+                        <span class="method get">GET</span>
+                        <code>/api/matches</code>
+                        <p>Get filtered matches (requires auth)</p>
+                    </div>
+                    <div class="endpoint">
+                        <span class="method get">GET</span>
+                        <code>/api/matches/all</code>
+                        <p>Get all matches (requires auth)</p>
+                    </div>
+                    <div class="endpoint">
+                        <span class="method get">GET</span>
+                        <code>/api/leagues</code>
+                        <p>List all available leagues (requires auth)</p>
+                    </div>
+                    <div class="endpoint">
+                        <span class="method get">GET</span>
+                        <code>/api/teams</code>
+                        <p>List all teams (requires auth)</p>
+                    </div>
+                </div>
+                <a href="/docs" target="_blank" class="btn btn-primary">View Interactive Swagger Docs</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

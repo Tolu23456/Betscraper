@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException, Depends, Security, Header
 from fastapi.security import APIKeyHeader
+from fastapi.staticfiles import StaticFiles
 from apscheduler.schedulers.background import BackgroundScheduler
 from typing import List, Optional
 from datetime import datetime
@@ -23,6 +24,8 @@ app = FastAPI(
     description="API for scraping and serving football match data from betting sites",
     version="1.0.0"
 )
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 api_key_manager = APIKeyManager()
 scraper = FootballScraper()
@@ -78,18 +81,11 @@ async def shutdown_event():
     logger.info("Scheduler stopped")
 
 
+from fastapi.responses import FileResponse
+
 @app.get("/")
 async def root():
-    return {
-        "message": "Football Match Scraper API",
-        "version": "1.0.0",
-        "docs": "/docs",
-        "endpoints": {
-            "register": "/api/register",
-            "matches": "/api/matches",
-            "health": "/health"
-        }
-    }
+    return FileResponse("static/index.html")
 
 
 @app.get("/health")
