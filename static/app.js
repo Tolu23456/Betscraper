@@ -6,7 +6,7 @@ let currentLeagueData = [];
 
 
 // Tab switching
-function showTab(tabName) {
+function showTab(tabName, event) {
     document.querySelectorAll('.tab-content').forEach(tab => {
         tab.classList.remove('active');
     });
@@ -15,7 +15,9 @@ function showTab(tabName) {
     });
     
     document.getElementById(`${tabName}-tab`).classList.add('active');
-    event.target.classList.add('active');
+    if (event && event.target) {
+        event.target.classList.add('active');
+    }
     
     if (tabName === 'matches') {
         loadLeagues();
@@ -711,10 +713,6 @@ async function loadScrapingMonitor() {
     } catch (error) {
         console.error('Failed to load scraping monitor:', error);
     }
-}
-
-
-    `).join('');
 }
 
 async function toggleSite(siteId, enabled) {
